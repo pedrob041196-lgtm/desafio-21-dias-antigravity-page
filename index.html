@@ -41,6 +41,66 @@
     </script>
     <!-- End Meta Pixel Code -->
 
+    <!-- Advanced Matching & Parameter Forwarding Script (Improves Event Match Quality) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Helper to retrieve cookies
+            function getCookie(name) {
+                const value = `; ${document.cookie}`;
+                const parts = value.split(`; ${name}=`);
+                if (parts.length === 2) return parts.pop().split(';').shift();
+            }
+
+            function updateCheckoutLinks() {
+                // Get standard Meta identifiers
+                const fbp = getCookie('_fbp');
+                const fbc = getCookie('_fbc');
+
+                // Get current URL parameters
+                const currentParams = new URLSearchParams(window.location.search);
+
+                // Select checkout links (Hotmart, Kiwify, etc)
+                const buttons = document.querySelectorAll('a[href*="hotmart.com"], a[href*="pay.kiwify.com.br"]');
+                let updatedCount = 0;
+
+                buttons.forEach(button => {
+                    try {
+                        const targetUrl = new URL(button.href);
+
+                        // Append current URL parameters (UTMs, etc) if not already present
+                        currentParams.forEach((value, key) => {
+                            if (!targetUrl.searchParams.has(key)) {
+                                targetUrl.searchParams.set(key, value);
+                            }
+                        });
+
+                        // Append Meta Cookies (Force update if available)
+                        if (fbp) targetUrl.searchParams.set('fbp', fbp);
+                        if (fbc) targetUrl.searchParams.set('fbc', fbc);
+
+                        // Update the href
+                        button.href = targetUrl.toString();
+                        updatedCount++;
+                    } catch (e) {
+                        console.error("Erro ao atualizar link:", e);
+                    }
+                });
+
+                if (updatedCount > 0 && (fbp || fbc)) {
+                    console.log(`[Pixel Data] Sucesso! ${updatedCount} links atualizados. FBP: ${fbp ? 'Sim' : 'Não'}, FBC: ${fbc ? 'Sim' : 'Não'}`);
+                }
+            }
+
+            // Run immediately
+            updateCheckoutLinks();
+
+            // Run again after 2 seconds to ensure Pixel cookies are ready (Critical for first access)
+            setTimeout(updateCheckoutLinks, 2000);
+
+            // Run again after 5 seconds just in case
+            setTimeout(updateCheckoutLinks, 5000);
+        });
+    </script>
     <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids async defer></script>
 
     <script>

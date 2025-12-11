@@ -41,6 +41,48 @@
     </script>
     <!-- End Meta Pixel Code -->
 
+    <!-- Advanced Matching & Parameter Forwarding Script (Improves Event Match Quality) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Helper to retrieve cookies
+            function getCookie(name) {
+                const value = `; ${document.cookie}`;
+                const parts = value.split(`; ${name}=`);
+                if (parts.length === 2) return parts.pop().split(';').shift();
+            }
+
+            // Get standard Meta identifiers
+            const fbp = getCookie('_fbp');
+            const fbc = getCookie('_fbc');
+
+            // Get current URL parameters (UTMs, fbclid, etc)
+            const currentParams = new URLSearchParams(window.location.search);
+
+            // Select all checkout links
+            const buttons = document.querySelectorAll('a[href*="hotmart.com"], a[href*="pay.kiwify.com.br"]');
+
+            buttons.forEach(button => {
+                try {
+                    const targetUrl = new URL(button.href);
+
+                    // Append current URL parameters to the target URL
+                    currentParams.forEach((value, key) => {
+                        targetUrl.searchParams.set(key, value);
+                    });
+
+                    // Append Meta Cookies if they exist (Critical for Match Quality)
+                    if (fbp) targetUrl.searchParams.set('fbp', fbp);
+                    if (fbc) targetUrl.searchParams.set('fbc', fbc);
+
+                    // Update the href
+                    button.href = targetUrl.toString();
+                } catch (e) {
+                    console.error("Erro ao atualizar link de checkout:", e);
+                }
+            });
+        });
+    </script>
+
     <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids async defer></script>
 
     <script>
